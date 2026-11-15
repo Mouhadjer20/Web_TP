@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attacker Dashboard - Session Hijacking Simulation</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Top Header -->
+        <header class="header">
+            <div>
+                <h1>Attacker Dashboard</h1>
+                <p class="subtitle">Session Hijacking Simulation & Cookie Defense Monitor</p>
+            </div>
+            <div class="header-right">
+                <span class="status-pill" id="statusPill">
+                    <span class="dot" id="statusDot"></span>
+                    <span id="statusText">Connecting...</span>
+                </span>
+                <button class="btn btn-sm" id="clearBtn" title="Clear logs">Clear Logs</button>
+            </div>
+        </header>
+
+        <!-- Summary Stats Cards -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Total Events</div>
+                <div class="stat-value" id="statTotal">0</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-label">Stolen Cookies (No HttpOnly)</div>
+                <div class="stat-value" id="statAccessible">0</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-label">Blocked by HttpOnly</div>
+                <div class="stat-value" id="statBlocked">0</div>
+            </div>
+        </div>
+
+        <!-- Captured Events Live Table -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Captured Session Events (Live)</h2>
+                <span class="live-indicator">● Auto-updating</span>
+            </div>
+
+            <div class="table-wrap">
+                <table class="events-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>User</th>
+                            <th>Captured Token / Cookie</th>
+                            <th>Source IP</th>
+                            <th>Browser</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eventsBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Awaiting incoming simulation events...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Educational Note -->
+        <footer class="footer">
+            <small>Educational Simulation Lab &bull; Synthetic dummy tokens only &bull; Zero real credentials collected</small>
+        </footer>
+    </div>
+
+    <!-- Simple Event Detail Modal -->
+    <div class="modal-backdrop" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Event Details</h3>
+                <button class="close-btn" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 1177, in <module>
+    _main()
+    ~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 1154, in _main
+    test(
+  127.0.0.1 - - [15/Nov/2026 11:27:16] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [15/Nov/2026 11:27:16] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [15/Nov/2026 11:27:16] "GET /style.css HTTP/1.1" 304 -
+127.0.0.1 - - [15/Nov/2026 11:27:16] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [15/Nov/2026 11:27:17] "GET / HTTP/1.1" 304 -
+127.0.0.1 - - [15/Nov/2026 11:27:47] "GET / HTTP/1.1" 304 -
+    ~~~~~~~~~~~~^
+        HandlerClass=HandlerClass, ServerClass=ServerClass,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<2 lines>...
+        default_content_type=content_type,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as httpd:
+    ^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 1050, in _make_server
+    return ServerClass(addr, HandlerClass)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 454, in __init__
+    self.server_bind()
+    ~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 1140, in server_bind
+    return super().server_bind()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/server.py", line 122, in server_bind
+    socketserver.TCPServer.server_bind(self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socketserver.py", line 475, in server_bind
+    self.socket.bind(self.server_address)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 48] Address already in use

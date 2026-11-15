@@ -8,6 +8,7 @@
         <a href="method.php">Method</a> |
         <a href="status.php">Status</a> |
         <a href="redirect.php">Redirect</a> |
-        <a href="about.php">About</a>
+        <a href="about.php">About</a> |
+        <a href="simulation.php" style="color: #b91c1c; font-weight: bold;">Simulation Hijacking</a>
     </nav>
 </footer>
