@@ -6,6 +6,8 @@ cat > .gitignore <<'EOF'
 *.crt
 docker/volumes/
 
+attacker/collector.log
+
 # Wazuh runtime data
 wazuh/logs/
 wazuh/queue/

@@ -1,0 +1,44 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sqli_lab_web
+    restart: unless-stopped
+    ports:
+      # Bind strictly to localhost interface. If 8080 is already used by another project,
+      # change the host port (e.g. "127.0.0.1:8085:80")
+      - "127.0.0.1:8080:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: sqli_lab
+      DB_USER: sqli_user
+      DB_PASS: sqli_password_2026
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: sqli_lab_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_sqli_secure_password_2026
+      MYSQL_DATABASE: sqli_lab
+      MYSQL_USER: sqli_user
+      MYSQL_PASSWORD: sqli_password_2026
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - sqli_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -proot_sqli_secure_password_2026 || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 15s
+
+volumes:
+  sqli_db_data:
