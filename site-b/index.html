@@ -2,44 +2,251 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>TP02 - Site B</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP02 - Site B (Port 8081) :: SOP & CORS Lab</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!--
+    ============================================================================
+    QUESTIONS THEORIQUES & REPONSES (PARTIES C & D : SOP & CORS)
+    ============================================================================
 
-    <h1>Site B - Test SOP</h1>
+    --- PARTIE C : SAME-ORIGIN POLICY (SOP) ---
 
-    <button onclick="testAPI()">
-        Appeler l'API de Site A
-    </button>
+    Question Q11 : Quels sont les trois elements qui definissent une origine ?
+    Reponse Q11 : Le triplet d'origine est compose du Protocole (Schema, ex: http/https),
+                  de l'Hote (Nom de domaine ou adresse IP, ex: 127.0.0.1) et du Port
+                  (ex: 8080 vs 8081).
 
-    <h2>Résultat :</h2>
-    <pre id="result">En attente...</pre>
+    Question Q12 : Pourquoi les sites sur les ports 8080 et 8081 sont-ils d'origines differentes ?
+    Reponse Q12 : Parce que leurs numeros de port sont differents (8080 != 8081). Selon
+                  la RFC 6454, une origine est identique si et seulement si les trois
+                  composants (schema, hote, port) concordent strictement.
+
+    Question Q13 : La SOP interdit-elle tout envoi de requete cross-origin ?
+    Reponse Q13 : NON. La requete simple HTTP est bien emise par le navigateur et atteint
+                  le serveur distant (HTTP 200 en Reseau). La SOP n'empeche pas l'envoi ;
+                  elle interdit au script JavaScript demandeur de LIRE la reponse sans
+                  l'autorisation explicite du serveur.
+
+    Question Q14 : Pourquoi JavaScript ne peut-il pas lire certaines reponses cross-origin ?
+    Reponse Q14 : Parce que la reponse du serveur ne contient pas l'en-tete
+                  Access-Control-Allow-Origin specifiant l'origine appelante. Par securite,
+                  le navigateur intercepte la reponse et bloque sa transmission a l'API fetch().
+
+    --- PARTIE D : CORS ET OPTIONS PREFLIGHT ---
+
+    Question Q15 : Quel est le role de CORS ?
+    Reponse Q15 : Permettre au serveur d'assouplir selectivement la SOP en declarant
+                  quelles origines externes sont autorisees a lire le contenu de ses reponses.
+
+    Question Q16 : CORS protege-t-il l'API contre curl ou Postman ?
+    Reponse Q16 : NON. CORS est un standard applique exclusivement par les navigateurs web.
+                  Les outils en ligne de commande (curl, Postman, scripts backend) ignorent
+                  totalement la SOP et lisent directement la reponse du serveur.
+
+    Question Q17 : Quel est le role de la requete OPTIONS ?
+    Reponse Q17 : C'est une requete de verification prealable (Preflight) generee automatiquement
+                  par le navigateur avant d'emettre une requete non-simple (methode PUT/DELETE,
+                  en-tetes speciaux comme X-TP-Lab, type MIME JSON).
+
+    Question Q18 : Pourquoi notre requete OPTIONS retourne-t-elle le code 204 ?
+    Reponse Q18 : Le code HTTP 204 signifie "No Content". Le serveur confirme qu'il autorise
+                  la requete a venir sans avoir a transmettre de corps de reponse inutile.
+
+    Question Q19 : Que verifie le navigateur pendant le Preflight ?
+    Reponse Q19 : Il verifie que l'origine emettrice (Origin), la methode desiree
+                  (Access-Control-Request-Method) et les en-tetes soumis
+                  (Access-Control-Request-Headers) sont explicitement autorises par les
+                  en-tetes de reponse Access-Control-Allow-*.
+
+    Question Q20 : Quelle est la difference entre autorisation CORS et controle d'acces serveur ?
+    Reponse Q20 : CORS controle uniquement la permission accordee a JavaScript de LIRE la
+                  reponse dans le navigateur. Le controle d'acces serveur verifie l'identite
+                  et les droits (RBAC, session, jeton) pour decider si l'action peut etre traitee.
+
+    Question Q21 : A quoi sert Access-Control-Allow-Origin: * ?
+    Reponse Q21 : Il autorise toutes les origines publiques sans distinction a lire la ressource.
+
+    Question Q22 : Pourquoi ne pas utiliser Access-Control-Allow-Origin: * pour des donnees privees ?
+    Reponse Q22 : Parce que n'importe quel site web malveillant consulte par un utilisateur
+                  pourrait siphonner ses donnees sensibles en arriere-plan.
+
+    Question Q23 : Pourquoi ne pas toujours utiliser Access-Control-Allow-Credentials: true ?
+    Reponse Q23 : Parce qu'il autorise la transmission automatique des cookies et sessions.
+                  En cas de mauvaise configuration de l'origine, cela expose a des vols de
+                  sessions critiques par requetes cross-origin.
+    ============================================================================
+    -->
+
+    <header class="app-header">
+        <div class="header-branding">
+            <a href="index.html" class="logo-box">
+                <span class="logo-mark">SITE-B</span>
+                <span class="logo-text">CROSS-ORIGIN CLIENT</span>
+                <span class="logo-sub">Port 8081 (Origine: http://127.0.0.1:8081)</span>
+            </a>
+        </div>
+        <div class="header-meta">
+            <div class="target-badge">
+                <span class="status-dot"></span>
+                <span>Cible : http://127.0.0.1:8080</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Architecture Overview Banner -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">
+                    <span class="badge badge-blue">ARCHITECTURE MULTI-ORIGINES</span>
+                    Laboratoire SOP, CORS et Preflight OPTIONS (Parties C & D)
+                </span>
+                <span class="badge badge-dark">RFC 6454 / W3C CORS</span>
+            </div>
+            <div class="card-body">
+                <p style="margin-bottom: 10px; color: var(--text-secondary);">
+                    Ce site s'execute sur le port <strong>8081</strong> (<code class="qa-code">http://127.0.0.1:8081</code>). L'API cible est hebergee sur le port <strong>8080</strong> (<code class="qa-code">http://127.0.0.1:8080</code>).
+                    Bien qu'ils partagent la meme adresse IP locale, <strong>les ports differents definissent deux origines distinctes</strong> au sens de la <em>Same-Origin Policy</em> (triplet : protocole, hote, port).
+                </p>
+                <div class="inspector-panel">
+                    <div class="inspector-row">
+                        <span class="inspector-key">Origine du client (Site B) :</span>
+                        <span class="inspector-value">http://127.0.0.1:8081 (Schema: http | Hote: 127.0.0.1 | Port: 8081)</span>
+                    </div>
+                    <div class="inspector-row">
+                        <span class="inspector-key">Origine du serveur (Site A) :</span>
+                        <span class="inspector-value">http://127.0.0.1:8080 (Schema: http | Hote: 127.0.0.1 | Port: 8080)</span>
+                    </div>
+                    <div class="inspector-row">
+                        <span class="inspector-key">Statut de la relation :</span>
+                        <span class="inspector-value warning">CROSS-ORIGIN (Ports differents -&gt; SOP active par defaut)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Test Controls -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">BANCS DE TESTS INTERACTIFS</span>
+                <span class="badge badge-orange">CONSOLE D'EMISSION FETCH</span>
+            </div>
+            <div class="card-body">
+                <label class="form-label">Selectionnez une experience a executer depuis JavaScript :</label>
+
+                <div class="btn-group">
+                    <button type="button" class="btn btn-danger" onclick="runTest('none', false)">
+                        [TEST 1] Appel sans CORS (mode=none) - SOP Bloque
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="runTest('allow', false)">
+                        [TEST 2] Appel avec CORS (mode=allow) - Lecture OK
+                    </button>
+                    <button type="button" class="btn btn-outline" style="border-color: var(--burp-orange); color: var(--burp-orange-dark);" onclick="runTest('allow', true)">
+                        [TEST 3] Declencher Preflight OPTIONS (mode=allow + X-TP-Lab)
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="runTest('wildcard', false)">
+                        [TEST 4] Appel Wildcard (mode=wildcard) - Acces Public
+                    </button>
+                </div>
+
+                <!-- Live Telemetry Inspector -->
+                <div style="margin-top: 16px;">
+                    <label class="form-label">Inspecteur de Requête & Réponse :</label>
+                    <div class="inspector-panel" id="telemetry-panel">
+                        <div class="inspector-row">
+                            <span class="inspector-key">Requete emise :</span>
+                            <span class="inspector-value" id="req-url">En attente de selection d'un test...</span>
+                        </div>
+                        <div class="inspector-row">
+                            <span class="inspector-key">En-tetes speciaux :</span>
+                            <span class="inspector-value" id="req-headers">Aucun</span>
+                        </div>
+                        <div class="inspector-row">
+                            <span class="inspector-key">Preflight attendu :</span>
+                            <span class="inspector-value" id="req-preflight">Non</span>
+                        </div>
+                        <div class="inspector-row">
+                            <span class="inspector-key">Resultat JavaScript :</span>
+                            <span class="inspector-value" id="res-status">En attente...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Structured JSON Output / Error Message -->
+                <div style="margin-top: 12px;">
+                    <label class="form-label">Corps de la reponse lisible par JavaScript (response.json()) :</label>
+                    <pre class="inspector-panel" id="res-body" style="white-space: pre-wrap;">[Cliquez sur un test pour visualiser la reponse]</pre>
+                </div>
+
+                <div class="alert alert-info" id="guidance-alert" style="margin-top: 12px;">
+                    <strong>Observation dans DevTools :</strong> Ouvrez la touche F12 (Console et Reseau) pour analyser le comportement sous-jacent du navigateur lors de chaque execution.
+                </div>
+
+            </div>
+        </div>
+
+    </div>
 
     <script>
-        async function testAPI() {
-            const result = document.getElementById("result");
+        async function runTest(mode, withCustomHeader) {
+            const reqUrl = document.getElementById("req-url");
+            const reqHeaders = document.getElementById("req-headers");
+            const reqPreflight = document.getElementById("req-preflight");
+            const resStatus = document.getElementById("res-status");
+            const resBody = document.getElementById("res-body");
+            const alertBox = document.getElementById("guidance-alert");
+
+            const target = "http://127.0.0.1:8080/api.php?mode=" + encodeURIComponent(mode);
+            reqUrl.textContent = target;
+            reqHeaders.textContent = withCustomHeader ? "X-TP-Lab: test-lab-header" : "Aucun (Requete simple GET)";
+            reqPreflight.textContent = withCustomHeader ? "OUI (Declenche une requete preflight OPTIONS prealable)" : "NON (Requete GET simple directe)";
+
+            resStatus.textContent = "Requete en cours d'emission...";
+            resStatus.className = "inspector-value";
+            resBody.textContent = "Attente du traitement reseau...";
+
+            const options = {
+                method: "GET"
+            };
+
+            if (withCustomHeader) {
+                options.headers = {
+                    "X-TP-Lab": "test-lab-header"
+                };
+            }
 
             try {
-                const response = await fetch(
-                    "http://127.0.0.1:8080/api.php",
-                    {
-                        method: "GET",
-                        headers: {
-                            "X-TP-Lab": "test"
-                        }
-                    }
-                );
-
+                const response = await fetch(target, options);
                 const data = await response.json();
 
-                result.textContent = JSON.stringify(data, null, 2);
+                resStatus.textContent = "SUCCES - Code HTTP " + response.status + " (Reponse lue par JavaScript avec succes)";
+                resStatus.className = "inspector-value success";
+                resBody.textContent = JSON.stringify(data, null, 2);
 
-            } catch (error) {
-                result.textContent = "Erreur : " + error.message;
-                console.error(error);
+                if (withCustomHeader) {
+                    alertBox.className = "alert alert-success";
+                    alertBox.innerHTML = "<strong>Preflight Reussi :</strong> Inspectez l'onglet Reseau de DevTools. Vous verrez DEUX requetes successives : 1) <code class='qa-code'>OPTIONS (204 No Content)</code> suivie de 2) <code class='qa-code'>GET (200 OK)</code>.";
+                } else if (mode === "allow") {
+                    alertBox.className = "alert alert-success";
+                    alertBox.innerHTML = "<strong>CORS Actif :</strong> Le serveur Site A a repondu avec <code class='qa-code'>Access-Control-Allow-Origin: http://127.0.0.1:8081</code>, permettant a notre script de lire le JSON.";
+                } else if (mode === "wildcard") {
+                    alertBox.className = "alert alert-info";
+                    alertBox.innerHTML = "<strong>CORS Wildcard (*) :</strong> Le serveur autorise universellement toute origine publique a lire cette ressource.";
+                }
+
+            } catch (err) {
+                resStatus.textContent = "ECHEC - Exception levee par la Same-Origin Policy (SOP)";
+                resStatus.className = "inspector-value danger";
+                resBody.textContent = "Erreur capturee dans catch() : " + err.message + "\n\nExplication technique : Le serveur a renvoye les donnees, mais l'absence de l'en-tete Access-Control-Allow-Origin a pousse le navigateur a bloquer l'acces a la reponse pour JavaScript.";
+
+                alertBox.className = "alert alert-danger";
+                alertBox.innerHTML = "<strong>Blocage SOP Constaté :</strong> Regardez la Console (erreur CORS rouge) et l'onglet Reseau (le serveur a pourtant bien repondu HTTP 200 !). La requete a ete transmise, mais la lecture de sa reponse a ete refusee a JavaScript.";
             }
         }
     </script>
-
 </body>
 </html>
